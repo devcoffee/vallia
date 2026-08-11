@@ -99,7 +99,7 @@ public class CNPJDV extends AbstractDigitoVerificador {
 	 * formatação: <tt>"############"</tt>.
 	 * </p>
 	 */
-	private static final String REGEX_CNPJ_DV = "\\d{12}";
+	private static final String REGEX_CNPJ_DV = "[a-zA-Z0-9]{12}";
 
 	/**
 	 * <p>
@@ -107,7 +107,7 @@ public class CNPJDV extends AbstractDigitoVerificador {
 	 * formatado: <tt>"##.###.###/####"</tt>.
 	 * </p>
 	 */
-	private static final String REGEX_CNPJ_DV_FORMATTED = "\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}";
+	private static final String REGEX_CNPJ_DV_FORMATTED = "[a-zA-Z0-9]{2}\\.[a-zA-Z0-9]{3}\\.[a-zA-Z0-9]{3}\\/[a-zA-Z0-9]{4}";
 
 	/**
 	 * @see org.jrimum.vallia.digitoverificador.AbstractDigitoVerificador#calcule(long)
@@ -126,23 +126,23 @@ public class CNPJDV extends AbstractDigitoVerificador {
 	 * @since 0.2
 	 */
 	@Override
-	public int calcule(String numero) throws IllegalArgumentException {
+	public int calcule(String base) throws IllegalArgumentException {
 
 		int dv1 = 0;
 		int dv2 = 0;
 		
-		numero = removaFormatacao(numero);
+		base = removaFormatacao(base);
 
-		if (isFormatoValido(numero)) {
+		if (isFormatoValido(base)) {
 
-			dv1 = calculeDigito(numero);
-			dv2 = calculeDigito(numero + dv1);
+			dv1 = calculeDigito(base, false);
+			dv2 = calculeDigito(base + dv1, true);
 			
 		} else {
 			
 			Exceptions.throwIllegalArgumentException(
-				"O CNPJ [ " + numero
-				+ " ] deve conter apenas números, sendo eles no formato ##.###.###/#### ou ############ !");
+				"O CNPJ [ " + base
+				+ " ] deve estar no formato ##.###.###/#### ou ############ !");
 		}
 
 		return Integer.parseInt(dv1 + "" + dv2);
@@ -180,22 +180,33 @@ public class CNPJDV extends AbstractDigitoVerificador {
 	 * @return <code>true</code> caso o número esteja em um formato válido; <code>false</code>, 
 	 * caso contrário.
 	 */
-	private boolean isFormatoValido(String numero) {
+	private boolean isFormatoValido(String base) {
 		
 		boolean isValido = false;
 		
-		if (isNotBlank(numero)) {
+		if (isNotBlank(base)) {
 			
-			boolean formatoValido = (Pattern.matches(REGEX_CNPJ_DV, numero) || Pattern.matches(REGEX_CNPJ_DV_FORMATTED, numero));
+			boolean formatoValido = (Pattern.matches(REGEX_CNPJ_DV, base) || Pattern.matches(REGEX_CNPJ_DV_FORMATTED, base));
 
 			if (formatoValido) {
 				
-				isValido = Long.parseLong(numero) > 0;
+				isValido = !isSequenciaRepetida(base);
 			}
 		}
 		
 		return isValido;
 	}
+
+	private static boolean isSequenciaRepetida(String valor) {
+        char primeiro = valor.charAt(0);
+        for (int i = 1; i < valor.length(); i++) {
+            if (valor.charAt(i) != primeiro) {
+                return false;
+            }
+        }
+        return true;
+    }
+
 
 	/**
 	 * <p>
@@ -213,12 +224,12 @@ public class CNPJDV extends AbstractDigitoVerificador {
 	 * 
 	 * @since 0.2
 	 */
-	private int calculeDigito(String numero) throws IllegalArgumentException {
+	private int calculeDigito(String numero, boolean segundoDigito) throws IllegalArgumentException {
 
 		int dv = 0;
 		int resto = 0;
 
-		resto = Modulo.calculeMod11(numero, LIMITE_MINIMO, LIMITE_MAXIMO);
+		resto = Modulo.calculeMod11(numero, segundoDigito);
 
 		if (resto >= 2) {
 

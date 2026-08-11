@@ -34,7 +34,7 @@ import static org.jrimum.utilix.Objects.isNotNull;
 import java.io.Serializable;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jrimum.utilix.Exceptions;
 import org.jrimum.utilix.Objects;
 import org.jrimum.vallia.digitoverificador.AbstractDigitoVerificador;
@@ -78,13 +78,13 @@ public abstract class AbstractCPRFValidator {
 	 * Expressão regular para validação de CNPJ: "##.###.###/####-##" ou
 	 * "##############".
 	 */
-	private static final String REGEX_CNPJ = "(\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}\\-\\d{2})|(\\d{14})";
+	private static final String REGEX_CNPJ = "([A-Za-z0-9]{2}\\.?[A-Za-z0-9]{3}\\.?[A-Za-z0-9]{3}\\/?[A-Za-z0-9]{4}-?\\d{2})|([A-Za-z0-9]{14})";
 
 	/**
 	 * Expressão regular para validação de um cadastro: "###" ou
 	 * "##############".
 	 */
-	private static final String REGEX_CADASTRO = "\\d{3,14}";
+	private static final String REGEX_CADASTRO = "[A-Za-z0-9]{3,14}";
 
 	/**
 	 * Representa o tipo de cadastro e fornece o autenticador correto de a cordo
